@@ -1,0 +1,4 @@
+body { background-color: #f4f6f9; }
+header { box-shadow: 0 2px 6px rgba(0,0,0,.15); }
+.card { border: 0; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+thead th { white-space: nowrap; }

@@ -1,0 +1,36 @@
+
+body {
+    background-color: #f4f6f9;
+    font-family: Arial, sans-serif;
+}
+
+header {
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+}
+
+.card {
+    border: 0;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.card-title {
+    font-weight: bold;
+    color: #333;
+}
+
+.form-control {
+    padding: 10px;
+}
+
+.btn {
+    padding: 9px 18px;
+}
+
+thead th {
+    white-space: nowrap;
+}
+
+main {
+    padding-bottom: 40px;
+}

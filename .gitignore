@@ -1,0 +1,21 @@
+﻿# Archivos del sistema y editor
+.DS_Store
+Thumbs.db
+.vscode/
+
+# Java / Maven
+target/
+*.class
+
+# Logs
+*.log
+
+# Variables y secretos
+.env
+.env.*
+application-local.properties
+
+# Dependencias o archivos temporales
+node_modules/
+tmp/
+temp/
