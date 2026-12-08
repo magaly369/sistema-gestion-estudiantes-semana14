@@ -3,8 +3,9 @@
 // 1. CONEXIÓN CON SPRING BOOT
 // ==========================================
 
-const API_URL = 'http://localhost:8081/api/estudiantes';
-
+const API_URL = (location.hostname === 'localhost' || location.hostname === '127.0.0.1')
+    ? 'http://localhost:8081/api/estudiantes'
+    : 'https://sistema-gestion-estudiantes-semana14-53b9.onrender.com/api/estudiantes';
 // Elementos HTML
 const tabla = document.getElementById('tablaEstudiantes');
 const form = document.getElementById('formEstudiante');
