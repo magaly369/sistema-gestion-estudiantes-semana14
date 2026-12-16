@@ -25,12 +25,14 @@ class EstudianteControllerTest {
 
     private static final String JSON_VALIDO = """
             {"nombres":"Ana","apellidos":"Torres",
-             "dni":"12345678","correo":"ana@correo.com","carrera":"Sistemas"}
+             "dni":"12345678","correo":"ana@correo.com",
+             "edad":20,"carrera":"Sistemas"}
             """;
 
     private static final String JSON_INVALIDO = """
             {"nombres":"","apellidos":"Perez",
-             "dni":"123","correo":"abc","carrera":"Sistemas"}
+             "dni":"123","correo":"abc",
+             "edad":20,"carrera":"Sistemas"}
             """;
 
     @BeforeEach

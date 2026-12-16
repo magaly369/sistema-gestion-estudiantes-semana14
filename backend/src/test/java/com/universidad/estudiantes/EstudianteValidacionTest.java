@@ -19,6 +19,7 @@ class EstudianteValidacionTest {
         e.setDni("12345678");
         e.setCorreo("ana@correo.com");
         e.setCarrera("Sistemas");
+         e.setEdad(20);
         return e;
     }
 
