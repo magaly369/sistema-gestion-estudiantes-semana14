@@ -2,9 +2,11 @@ package com.universidad.estudiantes.controller;
 
 import com.universidad.estudiantes.entity.Estudiante;
 import com.universidad.estudiantes.repository.EstudianteRepository;
+import jakarta.validation.Valid;
 import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import com.universidad.estudiantes.exception.EstudianteNoEncontradoException;
 import org.springframework.web.bind.annotation.*;
 
 @CrossOrigin(origins = {"http://localhost:5500", "http://127.0.0.1:5500",
@@ -21,7 +23,7 @@ public class EstudianteController {
 
     // CREATE
     @PostMapping
-    public ResponseEntity<Estudiante> registrar(@RequestBody Estudiante estudiante) {
+    public ResponseEntity<Estudiante> registrar(@Valid @RequestBody Estudiante estudiante) {
         estudiante.setId(null);
         Estudiante guardado = repository.save(estudiante);
         return ResponseEntity.status(HttpStatus.CREATED).body(guardado);
@@ -33,35 +35,32 @@ public class EstudianteController {
         return repository.findAll();
     }
 
-    // READ: por id
+       // READ: por id
     @GetMapping("/{id}")
-    public ResponseEntity<Estudiante> buscarPorId(@PathVariable Long id) {
+    public Estudiante buscarPorId(@PathVariable Long id) {
         return repository.findById(id)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+                .orElseThrow(() -> new EstudianteNoEncontradoException(id));
     }
 
     // UPDATE
     @PutMapping("/{id}")
-    public ResponseEntity<Estudiante> actualizar(@PathVariable Long id,
-                                                 @RequestBody Estudiante datos) {
-        return repository.findById(id)
-                .map(estudiante -> {
-                    estudiante.setNombres(datos.getNombres());
-                    estudiante.setApellidos(datos.getApellidos());
-                    estudiante.setDni(datos.getDni());
-                    estudiante.setCorreo(datos.getCorreo());
-                    estudiante.setCarrera(datos.getCarrera());
-                    return ResponseEntity.ok(repository.save(estudiante));
-                })
-                .orElse(ResponseEntity.notFound().build());
+    public Estudiante actualizar(@PathVariable Long id,
+                                 @Valid @RequestBody Estudiante datos) {
+        Estudiante estudiante = repository.findById(id)
+                .orElseThrow(() -> new EstudianteNoEncontradoException(id));
+        estudiante.setNombres(datos.getNombres());
+        estudiante.setApellidos(datos.getApellidos());
+        estudiante.setDni(datos.getDni());
+        estudiante.setCorreo(datos.getCorreo());
+        estudiante.setCarrera(datos.getCarrera());
+        return repository.saveAndFlush(estudiante);
     }
 
     // DELETE
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> eliminar(@PathVariable Long id) {
         if (!repository.existsById(id)) {
-            return ResponseEntity.notFound().build();
+            throw new EstudianteNoEncontradoException(id);
         }
         repository.deleteById(id);
         return ResponseEntity.noContent().build();
