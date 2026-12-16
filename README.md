@@ -1,37 +1,78 @@
 ﻿# Sistema de Gestión de Estudiantes
 
-## Descripción
-Aplicación web para registrar y consultar estudiantes. El frontend consume una API REST y los datos se guardan en MySQL.
+Aplicación web con API REST para registrar, listar, actualizar y eliminar estudiantes.
 
 ## Tecnologías
-- HTML5, CSS3, Bootstrap y JavaScript
-- API REST con Spring Boot
-- Spring Data JPA
-- MySQL
 
-## Estructura
-- `frontend-estudiantes/`: interfaz web (index.html, style.css, app.js)
-- `backend/`: API REST con Spring Boot (controller, entity, repository)
+- Backend: Java 17, Spring Boot 4, Spring Data JPA, Bean Validation
+- Base de datos: MySQL (bd_estudiantes)
+- Frontend: HTML, CSS, JavaScript y Bootstrap 5
+- Pruebas: JUnit 5, Mockito y MockMvc
+- Despliegue: Docker
 
 ## Requisitos
-- Java y Maven (el proyecto incluye `mvnw`)
-- MySQL con la base `bd_estudiantes`
-- Navegador y VS Code con la extensión Live Server
 
-## Ejecución local
-1. Iniciar MySQL y crear la base de datos `bd_estudiantes`.
-2. Crear el archivo `backend/src/main/resources/application-local.properties` con la contraseña de tu MySQL local: `spring.datasource.password=TU_CONTRASEÑA`. Este archivo no se sube a GitHub.
-3. Ejecutar el backend (puerto 8081): en la carpeta `backend`, `./mvnw spring-boot:run`.
-4. Iniciar el frontend con Live Server desde la carpeta `frontend-estudiantes`.
-5. Abrir `http://127.0.0.1:5500/index.html` en el navegador.
+- JDK 17 o superior
+- MySQL (XAMPP)
+- Visual Studio Code con Live Server
+- Docker (opcional)
+
+## Cómo ejecutar
+
+1. Inicia MySQL y crea la base de datos `bd_estudiantes`.
+2. Define las variables de entorno `DB_URL`, `DB_USERNAME` y `DB_PASSWORD`
+   (si no, se usan los valores por defecto de `application.properties`).
+3. En la carpeta `backend`: `./mvnw spring-boot:run` (puerto 8081).
+4. Abre `frontend-estudiantes/index.html` con Live Server (puerto 5500).
+
+### Con Docker
+
+```
+cd backend
+docker build -t estudiantes-api .
+docker run --rm -p 8081:8081 -e DB_URL="jdbc:mysql://host.docker.internal:3306/bd_estudiantes?serverTimezone=America/Lima&allowPublicKeyRetrieval=true&useSSL=false" -e DB_USERNAME=root -e DB_PASSWORD= estudiantes-api
+```
 
 ## Endpoints
-Base: `http://localhost:8081/api/estudiantes`
-- `GET /api/estudiantes`: lista los estudiantes
-- `GET /api/estudiantes/{id}`: busca por id
-- `POST /api/estudiantes`: registra un estudiante
-- `PUT /api/estudiantes/{id}`: actualiza un estudiante
-- `DELETE /api/estudiantes/{id}`: elimina un estudiante
+
+| Método | Ruta | Descripción | Códigos |
+|---|---|---|---|
+| GET | /api/estudiantes | Listar | 200 |
+| GET | /api/estudiantes/{id} | Buscar | 200, 404 |
+| POST | /api/estudiantes | Registrar | 201, 400, 409 |
+| PUT | /api/estudiantes/{id} | Actualizar | 200, 400, 404, 409 |
+| DELETE | /api/estudiantes/{id} | Eliminar | 204, 404 |
+
+## Validaciones
+
+- Nombres y apellidos obligatorios (2 a 60 caracteres)
+- DNI de exactamente 8 dígitos, único
+- Correo con formato válido, único
+- Edad obligatoria, entre 15 y 100
+
+## Manejo de errores
+
+| Código | Significado |
+|---|---|
+| 400 | Datos inválidos (con el detalle por campo) |
+| 404 | Estudiante no encontrado |
+| 409 | DNI o correo duplicado |
+| 500 | Error interno del servidor |
+
+## Seguridad
+
+- Validación en frontend y en backend.
+- El frontend usa `textContent` para evitar XSS.
+- Confirmación antes de eliminar.
+- Credenciales de la base de datos mediante variables de entorno.
+
+## Pruebas
+
+```
+cd backend
+./mvnw test
+```
 
 ## Autor
-Erika Yucra (GitHub: magaly369)
+
+Magaly - [tu instituto o universidad]
