@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -22,8 +21,8 @@
             <h1 class="h3 mb-0">
                 Sistema de Gestión de Estudiantes
             </h1>
-                        <p class="mb-0">
-                Frontend conectado a una API REST · Semana 14
+            <p class="mb-0">
+                Frontend conectado a una API REST
             </p>
         </div>
     </header>
@@ -31,13 +30,13 @@
     <main class="container">
 
         <!-- MENSAJES -->
-        <div id="mensaje"></div>
+        <div id="mensaje" role="alert" aria-live="polite"></div>
 
         <!-- FORMULARIO -->
         <section class="card mb-4">
             <div class="card-body">
 
-                <h2 class="h5 card-title">
+                <h2 class="h5 card-title" id="tituloFormulario">
                     Registrar estudiante
                 </h2>
 
@@ -52,7 +51,11 @@
                                 Nombres
                             </label>
                             <input type="text" id="nombres"
-                                   class="form-control" required>
+                                   class="form-control"
+                                   maxlength="100"
+                                   autocomplete="off"
+                                   required>
+                            <div class="invalid-feedback" id="error-nombres"></div>
                         </div>
 
                         <div class="col-md-6">
@@ -60,7 +63,11 @@
                                 Apellidos
                             </label>
                             <input type="text" id="apellidos"
-                                   class="form-control" required>
+                                   class="form-control"
+                                   maxlength="100"
+                                   autocomplete="off"
+                                   required>
+                            <div class="invalid-feedback" id="error-apellidos"></div>
                         </div>
 
                         <div class="col-md-4">
@@ -71,7 +78,9 @@
                                    class="form-control"
                                    maxlength="8"
                                    inputmode="numeric"
+                                   autocomplete="off"
                                    required>
+                            <div class="invalid-feedback" id="error-dni"></div>
                         </div>
 
                         <div class="col-md-8">
@@ -79,7 +88,11 @@
                                 Correo electrónico
                             </label>
                             <input type="email" id="correo"
-                                   class="form-control" required>
+                                   class="form-control"
+                                   maxlength="150"
+                                   autocomplete="off"
+                                   required>
+                            <div class="invalid-feedback" id="error-correo"></div>
                         </div>
 
                     </div>

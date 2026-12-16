@@ -1,31 +1,47 @@
-
 // ==========================================
 // 1. CONEXIÓN CON SPRING BOOT
 // ==========================================
 
-const API_URL = (location.hostname === 'localhost' || location.hostname === '127.0.0.1')
-    ? 'http://localhost:8081/api/estudiantes'
-    : 'https://sistema-gestion-estudiantes-semana14-53b9.onrender.com/api/estudiantes';
+const API_URL = 'http://localhost:8081/api/estudiantes';
+
 // Elementos HTML
 const tabla = document.getElementById('tablaEstudiantes');
 const form = document.getElementById('formEstudiante');
 const mensaje = document.getElementById('mensaje');
+const titulo = document.getElementById('tituloFormulario');
 
 const btnRegistrar = document.getElementById('btnRegistrar');
+const btnActualizar = document.getElementById('btnActualizar');
+const btnCancelar = document.getElementById('btnCancelar');
+
+const CAMPOS = ['nombres', 'apellidos', 'dni', 'correo'];
 
 // ==========================================
-// 2. MOSTRAR MENSAJES
+// 2. MENSAJES Y ERRORES POR CAMPO
+// (textContent evita XSS: nunca usamos innerHTML)
 // ==========================================
 
 function mostrarMensaje(texto, tipo) {
-
     const alerta = document.createElement('div');
-
     alerta.className = `alert alert-${tipo}`;
     alerta.textContent = texto;
-
     mensaje.replaceChildren(alerta);
+}
 
+function limpiarErrores() {
+    CAMPOS.forEach(campo => {
+        document.getElementById(campo).classList.remove('is-invalid');
+        document.getElementById(`error-${campo}`).textContent = '';
+    });
+}
+
+// errores = { campo: "mensaje", ... }
+function mostrarErroresCampos(errores) {
+    Object.entries(errores).forEach(([campo, texto]) => {
+        if (!CAMPOS.includes(campo)) return;
+        document.getElementById(campo).classList.add('is-invalid');
+        document.getElementById(`error-${campo}`).textContent = texto;
+    });
 }
 
 // ==========================================
@@ -33,215 +49,257 @@ function mostrarMensaje(texto, tipo) {
 // ==========================================
 
 async function listarEstudiantes() {
-
     try {
-
         const respuesta = await fetch(API_URL);
 
         if (!respuesta.ok) {
             throw new Error(`Error HTTP ${respuesta.status}`);
         }
 
-        const estudiantes = await respuesta.json();
-
-        mostrarEstudiantes(estudiantes);
+        mostrarEstudiantes(await respuesta.json());
 
     } catch (error) {
-
         console.error('Error al listar:', error);
-
         mostrarMensaje(
             'No se pudo cargar la lista. Verifica Spring Boot y la conexión.',
             'danger'
         );
-
     }
-
 }
 
 // ==========================================
 // 4. MOSTRAR DATOS EN LA TABLA
 // ==========================================
 
-function mostrarEstudiantes(estudiantes) {
+function crearBoton(texto, clase, accion) {
+    const boton = document.createElement('button');
+    boton.type = 'button';
+    boton.className = `btn btn-sm ${clase} me-1`;
+    boton.textContent = texto;
+    boton.addEventListener('click', accion);
+    return boton;
+}
 
+function mostrarEstudiantes(estudiantes) {
     tabla.replaceChildren();
 
     if (!Array.isArray(estudiantes)) {
-
         mostrarMensaje('La API no devolvió una lista válida.', 'danger');
         return;
-
     }
 
     if (estudiantes.length === 0) {
-
         const fila = tabla.insertRow();
         const celda = fila.insertCell();
-
         celda.colSpan = 6;
         celda.className = 'text-center text-muted';
-
         celda.textContent = 'No hay estudiantes registrados.';
-
         return;
-
     }
 
     estudiantes.forEach(e => {
-
         const fila = tabla.insertRow();
 
-        [
-            e.id,
-            e.nombres,
-            e.apellidos,
-            e.dni,
-            e.correo
-        ].forEach(valor => {
-
+        [e.id, e.nombres, e.apellidos, e.dni, e.correo].forEach(valor => {
             fila.insertCell().textContent = valor ?? '';
-
         });
 
-        fila.insertCell().textContent = '—';
-
+        const acciones = fila.insertCell();
+        acciones.append(
+            crearBoton('Editar', 'btn-warning', () => prepararEdicion(e)),
+            crearBoton('Eliminar', 'btn-danger', () => eliminarEstudiante(e))
+        );
     });
-
 }
 
 // ==========================================
-// 5. OBTENER DATOS DEL FORMULARIO
+// 5. OBTENER Y VALIDAR DATOS DEL FORMULARIO
 // ==========================================
 
 function obtenerDatosFormulario() {
-
     return {
-
         nombres: document.getElementById('nombres').value.trim(),
-
         apellidos: document.getElementById('apellidos').value.trim(),
-
         dni: document.getElementById('dni').value.trim(),
-
         correo: document.getElementById('correo').value.trim()
-
     };
+}
 
+// Devuelve un objeto { campo: mensaje }. Vacío = todo correcto.
+function validar(e) {
+    const errores = {};
+
+    if (!e.nombres) errores.nombres = 'Los nombres son obligatorios.';
+    if (!e.apellidos) errores.apellidos = 'Los apellidos son obligatorios.';
+
+    if (!e.dni) {
+        errores.dni = 'El DNI es obligatorio.';
+    } else if (!/^[0-9]{8}$/.test(e.dni)) {
+        errores.dni = 'El DNI debe tener exactamente 8 dígitos.';
+    }
+
+    if (!e.correo) {
+        errores.correo = 'El correo es obligatorio.';
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e.correo)) {
+        errores.correo = 'Ingresa un correo electrónico válido.';
+    }
+
+    return errores;
+}
+
+// El DNI solo acepta números (también al pegar texto)
+document.getElementById('dni').addEventListener('input', function () {
+    this.value = this.value.replace(/\D/g, '').slice(0, 8);
+});
+
+// ==========================================
+// 6. LEER ERRORES QUE ENVÍA EL BACKEND
+// ==========================================
+
+async function manejarErrorHttp(respuesta) {
+    let cuerpo = {};
+    try {
+        cuerpo = await respuesta.json();
+    } catch (e) {
+        // La respuesta no era JSON
+    }
+
+    if (respuesta.status === 400 && cuerpo.detalle) {
+        mostrarErroresCampos(cuerpo.detalle);
+        mostrarMensaje('Revisa los datos marcados en rojo.', 'warning');
+    } else if (respuesta.status === 409) {
+        mostrarMensaje(
+            cuerpo.mensaje || 'El DNI o el correo ya están registrados.',
+            'warning'
+        );
+    } else if (respuesta.status === 404) {
+        mostrarMensaje(cuerpo.mensaje || 'Estudiante no encontrado.', 'warning');
+        await listarEstudiantes();
+    } else {
+        mostrarMensaje('Ocurrió un error en el servidor. Intenta más tarde.', 'danger');
+    }
 }
 
 // ==========================================
-// 6. VALIDAR LOS DATOS
+// 7. GUARDAR (POST o PUT)
 // ==========================================
 
-function validar(estudiante) {
-
-    if (
-        !estudiante.nombres ||
-        !estudiante.apellidos ||
-        !estudiante.dni ||
-        !estudiante.correo
-    ) {
-
-        return 'Todos los campos son obligatorios.';
-
-    }
-
-    if (!/^[0-9]{8}$/.test(estudiante.dni)) {
-
-        return 'El DNI debe tener 8 dígitos numéricos.';
-
-    }
-
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(estudiante.correo)) {
-
-        return 'Ingresa un correo electrónico válido.';
-
-    }
-
-    return null;
-
-}
-
-// ==========================================
-// 7. REGISTRAR ESTUDIANTE (POST)
-// ==========================================
-
-async function registrarEstudiante(evento) {
-
-    evento.preventDefault();
+async function guardar(metodo, url, textoExito) {
+    limpiarErrores();
 
     const estudiante = obtenerDatosFormulario();
+    const errores = validar(estudiante);
 
-    const error = validar(estudiante);
-
-    if (error) {
-
-        mostrarMensaje(error, 'warning');
+    if (Object.keys(errores).length > 0) {
+        mostrarErroresCampos(errores);
+        mostrarMensaje('Revisa los datos marcados en rojo.', 'warning');
         return;
-
     }
 
     btnRegistrar.disabled = true;
+    btnActualizar.disabled = true;
 
     try {
-
-        const respuesta = await fetch(API_URL, {
-
-            method: 'POST',
-
-            headers: {
-                'Content-Type': 'application/json'
-            },
-
+        const respuesta = await fetch(url, {
+            method: metodo,
+            headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(estudiante)
-
         });
 
         if (!respuesta.ok) {
-
-            const detalle = await respuesta.text();
-
-            throw new Error(
-                `Error HTTP ${respuesta.status}: ${detalle}`
-            );
-
+            await manejarErrorHttp(respuesta);
+            return;
         }
 
-        mostrarMensaje(
-            '¡Estudiante registrado correctamente!',
-            'success'
-        );
-
-        form.reset();
-
+        mostrarMensaje(textoExito, 'success');
+        salirModoEdicion();
         await listarEstudiantes();
 
     } catch (error) {
-
-        console.error('Error al registrar:', error);
-
+        console.error('Error de conexión:', error);
         mostrarMensaje(
-            'No se pudo registrar. Verifica el DNI, el correo y la consola de NetBeans.',
+            'No hay conexión con el servidor. Verifica que Spring Boot esté en ejecución.',
             'danger'
         );
-
     } finally {
-
         btnRegistrar.disabled = false;
-
+        btnActualizar.disabled = false;
     }
+}
 
+function registrarEstudiante(evento) {
+    evento.preventDefault();
+    guardar('POST', API_URL, '¡Estudiante registrado correctamente!');
+}
+
+function actualizarEstudiante() {
+    const id = document.getElementById('idEstudiante').value;
+    guardar('PUT', `${API_URL}/${encodeURIComponent(id)}`,
+            '¡Estudiante actualizado correctamente!');
 }
 
 // ==========================================
-// 8. EVENTO DEL FORMULARIO
+// 8. EDITAR
+// ==========================================
+
+function prepararEdicion(e) {
+    limpiarErrores();
+    document.getElementById('idEstudiante').value = e.id;
+    document.getElementById('nombres').value = e.nombres ?? '';
+    document.getElementById('apellidos').value = e.apellidos ?? '';
+    document.getElementById('dni').value = e.dni ?? '';
+    document.getElementById('correo').value = e.correo ?? '';
+
+    titulo.textContent = `Editar estudiante #${e.id}`;
+    btnRegistrar.classList.add('d-none');
+    btnActualizar.classList.remove('d-none');
+    btnCancelar.classList.remove('d-none');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function salirModoEdicion() {
+    form.reset();
+    limpiarErrores();
+    document.getElementById('idEstudiante').value = '';
+    titulo.textContent = 'Registrar estudiante';
+    btnRegistrar.classList.remove('d-none');
+    btnActualizar.classList.add('d-none');
+    btnCancelar.classList.add('d-none');
+}
+
+// ==========================================
+// 9. ELIMINAR (con confirmación)
+// ==========================================
+
+async function eliminarEstudiante(e) {
+    const ok = confirm(`¿Eliminar a ${e.nombres} ${e.apellidos}? Esta acción no se puede deshacer.`);
+    if (!ok) return;
+
+    try {
+        const respuesta = await fetch(`${API_URL}/${encodeURIComponent(e.id)}`, {
+            method: 'DELETE'
+        });
+
+        if (!respuesta.ok) {
+            await manejarErrorHttp(respuesta);
+            return;
+        }
+
+        mostrarMensaje('Estudiante eliminado correctamente.', 'success');
+        await listarEstudiantes();
+
+    } catch (error) {
+        console.error('Error al eliminar:', error);
+        mostrarMensaje('No se pudo eliminar. Verifica la conexión con el servidor.', 'danger');
+    }
+}
+
+// ==========================================
+// 10. EVENTOS E INICIO
 // ==========================================
 
 form.addEventListener('submit', registrarEstudiante);
-
-// ==========================================
-// 9. CARGAR DATOS AL ABRIR LA PÁGINA
-// ==========================================
+btnActualizar.addEventListener('click', actualizarEstudiante);
+btnCancelar.addEventListener('click', salirModoEdicion);
 
 document.addEventListener('DOMContentLoaded', listarEstudiantes);
