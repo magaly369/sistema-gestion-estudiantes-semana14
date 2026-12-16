@@ -52,7 +52,7 @@
                             </label>
                             <input type="text" id="nombres"
                                    class="form-control"
-                                   maxlength="100"
+                                   maxlength="60"
                                    autocomplete="off"
                                    required>
                             <div class="invalid-feedback" id="error-nombres"></div>
@@ -64,13 +64,13 @@
                             </label>
                             <input type="text" id="apellidos"
                                    class="form-control"
-                                   maxlength="100"
+                                   maxlength="60"
                                    autocomplete="off"
                                    required>
                             <div class="invalid-feedback" id="error-apellidos"></div>
                         </div>
 
-                        <div class="col-md-4">
+                        <div class="col-md-3">
                             <label for="dni" class="form-label">
                                 DNI
                             </label>
@@ -83,7 +83,18 @@
                             <div class="invalid-feedback" id="error-dni"></div>
                         </div>
 
-                        <div class="col-md-8">
+                        <div class="col-md-2">
+                            <label for="edad" class="form-label">
+                                Edad
+                            </label>
+                            <input type="number" id="edad"
+                                   class="form-control"
+                                   min="15" max="100"
+                                   required>
+                            <div class="invalid-feedback" id="error-edad"></div>
+                        </div>
+
+                        <div class="col-md-7">
                             <label for="correo" class="form-label">
                                 Correo electrónico
                             </label>
@@ -140,6 +151,7 @@
                                 <th>Apellidos</th>
                                 <th>DNI</th>
                                 <th>Correo</th>
+                                <th>Edad</th>
                                 <th>Acciones</th>
                             </tr>
                         </thead>

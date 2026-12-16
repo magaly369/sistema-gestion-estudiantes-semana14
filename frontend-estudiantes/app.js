@@ -14,7 +14,7 @@ const btnRegistrar = document.getElementById('btnRegistrar');
 const btnActualizar = document.getElementById('btnActualizar');
 const btnCancelar = document.getElementById('btnCancelar');
 
-const CAMPOS = ['nombres', 'apellidos', 'dni', 'correo'];
+const CAMPOS = ['nombres', 'apellidos', 'dni', 'correo', 'edad'];
 
 // ==========================================
 // 2. MENSAJES Y ERRORES POR CAMPO
@@ -91,7 +91,7 @@ function mostrarEstudiantes(estudiantes) {
     if (estudiantes.length === 0) {
         const fila = tabla.insertRow();
         const celda = fila.insertCell();
-        celda.colSpan = 6;
+        celda.colSpan = 7;
         celda.className = 'text-center text-muted';
         celda.textContent = 'No hay estudiantes registrados.';
         return;
@@ -100,7 +100,7 @@ function mostrarEstudiantes(estudiantes) {
     estudiantes.forEach(e => {
         const fila = tabla.insertRow();
 
-        [e.id, e.nombres, e.apellidos, e.dni, e.correo].forEach(valor => {
+        [e.id, e.nombres, e.apellidos, e.dni, e.correo, e.edad].forEach(valor => {
             fila.insertCell().textContent = valor ?? '';
         });
 
@@ -121,7 +121,10 @@ function obtenerDatosFormulario() {
         nombres: document.getElementById('nombres').value.trim(),
         apellidos: document.getElementById('apellidos').value.trim(),
         dni: document.getElementById('dni').value.trim(),
-        correo: document.getElementById('correo').value.trim()
+        correo: document.getElementById('correo').value.trim(),
+        edad: document.getElementById('edad').value === ''
+            ? null
+            : Number(document.getElementById('edad').value)
     };
 }
 
@@ -129,8 +132,23 @@ function obtenerDatosFormulario() {
 function validar(e) {
     const errores = {};
 
-    if (!e.nombres) errores.nombres = 'Los nombres son obligatorios.';
-    if (!e.apellidos) errores.apellidos = 'Los apellidos son obligatorios.';
+    if (!e.nombres) {
+        errores.nombres = 'Los nombres son obligatorios.';
+    } else if (e.nombres.length < 2 || e.nombres.length > 60) {
+        errores.nombres = 'Los nombres deben tener entre 2 y 60 caracteres.';
+    }
+
+    if (!e.apellidos) {
+        errores.apellidos = 'Los apellidos son obligatorios.';
+    } else if (e.apellidos.length < 2 || e.apellidos.length > 60) {
+        errores.apellidos = 'Los apellidos deben tener entre 2 y 60 caracteres.';
+    }
+
+    if (e.edad === null || Number.isNaN(e.edad)) {
+        errores.edad = 'La edad es obligatoria.';
+    } else if (!Number.isInteger(e.edad) || e.edad < 15 || e.edad > 100) {
+        errores.edad = 'La edad debe estar entre 15 y 100 años.';
+    }
 
     if (!e.dni) {
         errores.dni = 'El DNI es obligatorio.';
@@ -249,6 +267,7 @@ function prepararEdicion(e) {
     document.getElementById('apellidos').value = e.apellidos ?? '';
     document.getElementById('dni').value = e.dni ?? '';
     document.getElementById('correo').value = e.correo ?? '';
+    document.getElementById('edad').value = e.edad ?? '';
 
     titulo.textContent = `Editar estudiante #${e.id}`;
     btnRegistrar.classList.add('d-none');
